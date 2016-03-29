@@ -58,7 +58,7 @@ Issue #2 is a subtle issue, but a critical one for users of hosted mail services
 There are a lot of considerations here, but a few points:
 * Providers will probably wish to define the policy for their customers, along the lines of "Copy this TXT record into your DNS" or "serve this .txt file from your webserver." This is similar to [how DKIM is done today](https://support.google.com/a/answer/173535?hl=en&ref_topic=2752442).
 * Unlike the DKIM scenario, in the WebPKI case customers will have to copy the policy into both a TXT record and onto their web servers. This is a bit tricky, but the failure scenario is to fail open, so the risks are at least controlled.
-* Because of the lack of a way to delegate policies to the host (e.g. for customer.com to delegate to host.com), it's unfortunately tricky for hosts to update the policy without first notifying all of their customers (unless the host is also the DNS or HTTPS host for the customer). 
+* Because of the lack of a way to delegate policies to the host (e.g. for customer.com to delegate its HTTPS-serving to host.com), it's unfortunately tricky for hosts to update the policy without first notifying all of their customers (unless the host is also the DNS or HTTPS host for the customer). 
 
 ## What CAs should senders trust?  Will CA trust failures be catastrophic because there's no UI to allow users to override such failures?
 
