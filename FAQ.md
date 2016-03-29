@@ -72,7 +72,9 @@ Either `a=dnssec` (i.e. DNSSEC-based authentication) or by using a hosting provi
 
 ## Can I use a self-signed certificate?
 
-In WebPKI mode, this will not work; the policy will not be authenticated by senders who do not trust your certificate. A policy with `a=dnssec` can, however, be used to enforce a given WebPKI certificate for an MX (as long as the MX has a valid certificate).
+In WebPKI mode, this will not work; the policy will not be authenticated by senders who do not trust your certificate. (Unauthenticated policies will be ignored, so mail will continue to flow, but without the security that STS provides.) We do not, however, mandate which CAs will or should be trusted; see ["Which CAs should senders trust?"](https://github.com/mrisher/smtp-sts/wiki/FAQ#what-cas-should-senders-trust--will-ca-trust-failures-be-catastrophic-because-theres-no-ui-to-allow-users-to-override-such-failures).
+
+A policy with `a=dnssec` can, however, be used to enforce a given WebPKI certificate for an MX (as long as the MX has a valid certificate).
 
 ## Do I need a new SSL certificate to host a policy?
 
