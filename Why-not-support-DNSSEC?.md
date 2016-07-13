@@ -1,8 +1,8 @@
 The best place to get some context on this discussion is Viktor's thoughtful comments here: https://mailarchive.ietf.org/arch/msg/uta/Sna_Va0qNNTCpfEe6KeUfbdoKv4. In particular, I am trying to summarize his suggestions around how to use DNSSEC (if at all) in STS. 
 
-# Currently
+# Previously
 
-As drafted, STS allows a policy to _authenticate_ using one of two options:
+As drafted in v0, STS allowed a policy to _authenticate_ using one of two options:
 
 `a=dnssec` OR `a=webpki`
 
@@ -14,7 +14,9 @@ The policy can also specify
 
 The latter requires that the MTA's certificates validate using the WebPKI method (described in more detail in the draft). The former implies that the MX should validate using DANE TLSA, but the significance of this is a bit ill-defined: TLSA already applies (or not) if a record exists. So `c=tlsa` is really just a way of making explicit that the STS policy around _reporting_ should apply to DANE failures, as well. 
 
-# Potential Changes
+# Changes
+
+Following discussion, we made the following changes:
 
 ## Remove c=tlsa
 
@@ -41,19 +43,3 @@ This presents two advantages:
 1. It simplifies deployment a little bit; policy domains can update the published policy via HTTPS and then flip the version string separately; at no point will senders see an invalid (i.e. mismatched between TXT and HTTPS) policy.
 
 2. It simplifies hosted usage quite a bit. A mail hosting provider can also host an HTTPS endpoint that serves the most up-to-date policy (using SNI to sign with the customer's certificate), without needing to also put the policy in the customer's DNS zone. This means the host can update the policy at will without the customer needing to do more than increment the version. 
-
-## Get rid of the DNS version indicator
-
-But wait, if the version is the only thing in DNS, and it's only used for cache control, why not just use the HTTP response directly to indicate caching (either via a field in the policy or via the Cache-Control header)? This would truly allow hosted users to do nothing more than add a static DNS record while \
-allowing their host to update the policy independently. (Instead of polling DNS to see if there's a new policy available, the sender would poll the HTTPS URI--obeying the caching directives to avoid polling it too frequently.)
-
-## Final result
-
-policy._smtp_sts.example.com is a pointer (A or CNAME) to an HTTPS endpoint that serves
-
-```
-mx=*.host.com
-e=123456  # long-lived policy expiry
-ttl=123  # short-term cache lifetime
-rua=sts-reports@example.com
-```
