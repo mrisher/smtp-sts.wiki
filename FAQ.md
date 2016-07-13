@@ -4,10 +4,10 @@ Why this and not that?
 
 # Design
 
-## Why XML? Why not JSON? Why not ARF?
-We chose XML to hew closely to DMARC reporting.  JSON is another reasonable option and, in particular, aligns nicely with [CSP](https://en.wikipedia.org/wiki/Content_Security_Policy#Reporting) and [HPKP](https://en.wikipedia.org/wiki/Content_Security_Policy#Reporting) reporting. [ARF](https://tools.ietf.org/html/rfc5965) is a bit less ideal because it's a flat key/value list; representing a nested list of something like `{MX hostname: [error list]}` is hard. ARF is also primarily used on a per-message basis, whereas STS reports are summaries over time.
+## Why JSON?
+We originally proposed XML to hew closely to DMARC. Upon feedback from IETF, however, we switched to JSON (which, in particular, aligns nicely with [CSP](https://en.wikipedia.org/wiki/Content_Security_Policy#Reporting) and [HPKP](https://en.wikipedia.org/wiki/Content_Security_Policy#Reporting) reporting).
 
-## In WebPKI mode, why do we even need a special DNS record?
+## Why do we even need a special DNS record?
 
 We could simply always fetch `https://example.com/.well-known/sts-policy` to determine if a policy exists. If we do so, however, we would run into two problems:
 
@@ -18,13 +18,9 @@ In these two cases, the HTTPS endpoint (if any) would have to handle one-query p
 
 The obvious solution to this is to provide some sort of "TTL" on the policy, so that senders can (in cases #1 or #2 above) cheaply check for the existence of a policy and whether it has been refreshed. #2 is addressable by adding a TTL to the STS policy itself, but #1 is not. Fortunately, DNS has exactly this property, including for `NXDOMAIN` responses, and is thus ideal for this case. 
 
-So *tl;dr*: In WebPKI mode, DNS is used to transmit a) STS policy existence and b) STS policy currency.
+So *tl;dr*: DNS is used to transmit a) STS policy existence and b) STS policy currency.
 
-## In WebPKI mode, why does the TXT record have to contain the policy?
-
-It doesn't, but (as described above) it has to contain an indicator of whether the currently cached policy is current to avoid repeated HTTPS requests to the policy HTTPS URI. This could be done by a TXT record that contained a policy version (timestamp, version number, hash value, or nonce). Whether any of these schemes are easier than simply embedding the policy text itself--which would be necessary in the DNSSEC-authenticated case anyway--is not so clear to me.
-
-## In WebPKI mode, why should the policy be hosted at a host or subdomain of the policy domain? Why should it not be?
+## Why should the policy be hosted at a host or subdomain of the policy domain? Why should it not be?
 
 We have considered three use-cases for ‘example.com’ to host its policy:
 
@@ -41,8 +37,6 @@ The risk in (b) is of turning a transient DNS-injection DoS into a long-lived Do
 There is, however, one specific case where the DNS policy may matter, and this is the case where the policy domain serves untrusted content over HTTPS, does so as a "virtual host" using the HTTP/1.1 Host header, and allows users to register "sts_policy.example.com." In this case, the attacker can get around the CA cert restriction but, even with attacker-controlled DNS, the attack depends on the sending domain fetching the policy from "sts_policy.example.com."
 
 Whew! 
-
-We suspect a doubly-nested subdomain (option #3, above) is slightly safer than #2 (for the reduced likelihood that people widely serve content for untrusted nested subdomains) but is as easy to deploy.
 
 ## Why not communicate the STS policy "in-channel" as part of the SMTP handshake?
 
@@ -68,13 +62,11 @@ We do not specify the set of trusted CAs; this is up to the sender. A frequently
 
 ## How do I host a policy if I don't run a webserver?
 
-Either `a=dnssec` (i.e. DNSSEC-based authentication) or by using a hosting provider who can serve HTTPS for your domain. (For hosting providers, [SNI](https://tools.ietf.org/html/rfc3546#section-3.1) (supported by e.g. Apache) may be a reasonable option.)
+You can use any hosting provider who can serve HTTPS for your domain. (For hosting providers, [SNI](https://tools.ietf.org/html/rfc3546#section-3.1) (supported by e.g. Apache) may be a reasonable option.)
 
 ## Can I use a self-signed certificate?
 
-In WebPKI mode, this will not work; the policy will not be authenticated by senders who do not trust your certificate. (Unauthenticated policies will be ignored, so mail will continue to flow, but without the security that STS provides.) We do not, however, mandate which CAs will or should be trusted; see ["Which CAs should senders trust?"](https://github.com/mrisher/smtp-sts/wiki/FAQ#what-cas-should-senders-trust--will-ca-trust-failures-be-catastrophic-because-theres-no-ui-to-allow-users-to-override-such-failures).
-
-A policy with `a=dnssec` can, however, be used to enforce a given WebPKI certificate for an MX (as long as the MX has a valid certificate).
+No; the policy will not authenticate. (Unauthenticated policies will be ignored, so mail will continue to flow, but without the security that STS provides.) We do not, however, mandate which CAs will or should be trusted; see ["Which CAs should senders trust?"](https://github.com/mrisher/smtp-sts/wiki/FAQ#what-cas-should-senders-trust--will-ca-trust-failures-be-catastrophic-because-theres-no-ui-to-allow-users-to-override-such-failures).
 
 ## Do I need a new SSL certificate to host a policy?
 
