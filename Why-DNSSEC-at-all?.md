@@ -1,1 +1,0 @@
-(this has moved to https://github.com/mrisher/smtp-sts/wiki/Why-DNSSEC-at-all)
