@@ -1,3 +1,5 @@
+# Why not support DNSSEC for policy authentication?
+
 The best place to get some context on this discussion is Viktor's thoughtful comments here: https://mailarchive.ietf.org/arch/msg/uta/Sna_Va0qNNTCpfEe6KeUfbdoKv4. In particular, I am trying to summarize his suggestions around how to use DNSSEC (if at all) in STS. 
 
 # Previously
